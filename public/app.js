@@ -1,4 +1,4 @@
-import { isDone, isVisible, dayKey, addDays, linkify, courseColors, viewModel, parseLink, brightspaceOrigin, announcementUrl, assignmentListUrl, itemDays, parseMarkdown, layoutSpans, sundayOf, boilerexamsUrl, FEATURES, featureOn, layoutDayBlocks } from '/logic.mjs';
+import { isDone, isVisible, dayKey, addDays, linkify, courseColors, viewModel, parseLink, brightspaceOrigin, announcementUrl, assignmentListUrl, itemDays, parseMarkdown, layoutSpans, sundayOf, boilerexamsUrl, FEATURES, featureOn, layoutDayBlocks, THEMES, themeId } from '/logic.mjs';
 
 const $ = s => document.querySelector(s);
 let data = null;
@@ -101,6 +101,7 @@ let lastModel = null;
 function render() {
   if (!data) return;
   const m = lastModel = model();
+  applyTheme(themeId(data.state?.theme));
   renderStatus();
   renderBanner(m);
   renderTabs();
@@ -685,6 +686,21 @@ function showSettingsSection(sec) {
   if (sec === 'courses') openCourses();
   if (sec === 'notifications') { $('#notifyResult').textContent = ''; renderNotifyButton(); }
   if (sec === 'features') renderFeatures();
+  if (sec === 'appearance') renderThemes();
+}
+// ---------- color themes (⚙ Settings → Appearance) ----------
+// The server keeps the choice (state.theme); localStorage only holds a copy for theme.js, so the page doesn't flash black.
+function applyTheme(id) {
+  const root = document.documentElement;
+  if (id) root.dataset.theme = id; else delete root.dataset.theme;
+  pref('theme', id);
+}
+function renderThemes() {
+  const cur = themeId(data.state?.theme);
+  $('#themeList').replaceChildren(...THEMES.map(t => h('button', {
+    type: 'button', class: 'theme-choice', 'data-theme-choice': t.id, 'aria-pressed': t.id === cur,
+    onclick: () => { applyTheme(t.id); patchState({ theme: t.id }).then(renderThemes).catch(() => {}); },
+  }, h('span', { class: 'theme-swatch', 'aria-hidden': 'true' }, t.swatch.map(c => h('span', { style: { background: c } }))), t.name)));
 }
 function openSettings(sec = settingsSection) {
   showSettingsSection(sec);
