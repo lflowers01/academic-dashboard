@@ -221,3 +221,7 @@ The header shows the Purdue University logo (`public/purdue-logo.svg`, from Wiki
 <div align="center">
 Made by <a href="https://lucasflowers.net">Lucas Flowers</a> · not affiliated with Purdue University
 </div>
+
+---
+
+More of my tools: [github.com/lflowers01](https://github.com/lflowers01)
