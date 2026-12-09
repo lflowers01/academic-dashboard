@@ -187,8 +187,11 @@ test('tasks, done state and settings survive a restart', async () => {
   await s.settled();
   const t = (await s.post('/api/tasks', { title: 'MA 162 Exam 1 <script>', date: dayKey(new Date()), time: '20:00', courseId: 101, exam: true })).body;
   assert.equal(t.exam, true);
-  await s.post('/api/state', { done: { 'bs:101:assignment:1': true }, notifications: false, notes: { 'bs:101:assignment:1': 'Do problems 3-7 <b>first</b>', 'ex:101:x': 'temp' } });
+  assert.equal((await s.api('/api/data')).body.state.theme, ''); // black by default
+  await s.post('/api/state', { done: { 'bs:101:assignment:1': true }, notifications: false, theme: 'sage', notes: { 'bs:101:assignment:1': 'Do problems 3-7 <b>first</b>', 'ex:101:x': 'temp' } });
   await s.post('/api/state', { notes: { 'ex:101:x': '   ' } }); // blank = delete
+  assert.equal((await s.post('/api/state', { theme: 'no-such-theme' })).body.theme, 'sage'); // unknown themes ignored
+  assert.equal((await s.post('/api/state', { theme: 42 })).body.theme, 'sage');
   await s.stop();
   s = await startServer({ dir });
   try {
@@ -196,6 +199,7 @@ test('tasks, done state and settings survive a restart', async () => {
     assert.equal(d.tasks[0].title, 'MA 162 Exam 1 <script>');
     assert.equal(d.state.done['bs:101:assignment:1'], true);
     assert.equal(d.state.notifications, false);
+    assert.equal(d.state.theme, 'sage', 'the color theme is kept in data\\state.json');
     assert.deepEqual(d.state.notes, { 'bs:101:assignment:1': 'Do problems 3-7 <b>first</b>' });
     // notifications off → no digest on the second start
     await new Promise(r => setTimeout(r, 500));

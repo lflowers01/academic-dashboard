@@ -98,6 +98,7 @@ When it's done, bookmark **http://localhost:4321**.
 | Hide or show a course | **⚙ Settings → Courses** |
 | Hide a course (or Google calendar) on the calendar only | Click its badge above the calendar; click again to bring it back |
 | Notifications on/off, or a test | **⚙ Settings → Notifications** |
+| Change the colors (Black, Light, Cream & Lilac, Sage, Blue) | **⚙ Settings → Appearance** |
 | Turn optional features on or off | **⚙ Settings → Features** |
 | Update right now | **↻ Refresh** (about 2 minutes) |
 

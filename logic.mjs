@@ -464,6 +464,18 @@ export const FEATURES = [
 ];
 export const featureOn = (state, id) => state?.features?.[id] === true && FEATURES.some(f => f.id === id);
 
+// ---- color themes (⚙ Settings → Appearance) ----
+// '' is the original pure-black theme. The choice is saved in state.theme (data\state.json), so it survives updates
+// and works in every browser. Colors live in style.css under :root[data-theme=<id>]; swatch is only the picker preview.
+export const THEMES = [
+  { id: '', name: 'Black (default)', swatch: ['#000000', '#141414', '#ffffff', '#cfb991'] },
+  { id: 'light', name: 'Light', swatch: ['#f5f5f5', '#ffffff', '#d9d9d9', '#161616'] },
+  { id: 'cream', name: 'Cream & Lilac', swatch: ['#faf6ee', '#f2ecf8', '#7a5ca8', '#3b2f4a'] },
+  { id: 'sage', name: 'Sage', swatch: ['#b0bc8c', '#98a869', '#7b8a50', '#4e5930'] },
+  { id: 'blue', name: 'Blue', swatch: ['#f6f8fb', '#edf2f9', '#2563c9', '#1b2f4d'] },
+];
+export const themeId = t => (THEMES.some(x => x.id === t) ? t : ''); // unknown or missing → the default
+
 // ---- Google Calendar (optional feature; see spec-google-calendar.md) ----
 const pad2 = n => String(n).padStart(2, '0');
 // Local ISO with offset, e.g. 2026-09-24T20:00:00-04:00 (what the connector expects).

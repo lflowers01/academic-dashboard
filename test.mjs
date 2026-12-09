@@ -5,6 +5,19 @@ import * as L from './logic.mjs';
 
 const at = (y, mo, d, h = 0, mi = 0) => new Date(y, mo - 1, d, h, mi);
 
+test('color themes: black is the default, unknown ids fall back, every theme has its CSS', () => {
+  assert.equal(L.THEMES[0].id, '');
+  assert.equal(new Set(L.THEMES.map(t => t.id)).size, L.THEMES.length);
+  for (const t of [undefined, null, 'nope', 'Sage', '<b>']) assert.equal(L.themeId(t), '');
+  const css = readFileSync(new URL('./public/style.css', import.meta.url), 'utf8');
+  for (const t of L.THEMES.slice(1)) {
+    assert.equal(L.themeId(t.id), t.id);
+    assert.match(t.id, /^[a-z]+$/); // public/theme.js only accepts these
+    assert.ok(css.includes(`:root[data-theme=${t.id}] {`), `style.css colors for ${t.id}`);
+    assert.ok(css.includes(`[data-theme=${t.id}]`) && t.swatch.length === 4);
+  }
+});
+
 test('refresh slots: every 3h aligned to local midnight', () => {
   assert.equal(L.lastSlot(at(2026, 9, 18, 14, 59)).getHours(), 12);
   assert.equal(L.nextSlot(at(2026, 9, 18, 14, 59)).getHours(), 15);

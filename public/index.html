@@ -6,6 +6,7 @@
 <title>Academic Dashboard</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
 </head>
 <body>
 <header class="top">
@@ -101,8 +102,13 @@
   <nav class="settings-nav" role="tablist" id="settingsNav">
     <button type="button" role="tab" data-sec="courses">Courses</button>
     <button type="button" role="tab" data-sec="notifications">Notifications</button>
+    <button type="button" role="tab" data-sec="appearance">Appearance</button>
     <button type="button" role="tab" data-sec="features">Features</button>
   </nav>
+  <section class="settings-sec" data-sec="appearance">
+    <p class="muted">Pick a look for the dashboard. It’s saved with your other settings, so it stays after updates.</p>
+    <div id="themeList" class="theme-choices"></div>
+  </section>
   <section class="settings-sec" data-sec="features">
     <p class="muted">Optional extras. Everything here is off unless you turn it on, and turning it off hides it again.</p>
     <div id="featureList"></div>

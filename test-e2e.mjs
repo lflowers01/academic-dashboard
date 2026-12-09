@@ -343,7 +343,7 @@ async function run(browserName) {
     await step('settings window: sections switch; features list renders', async () => {
       await page.click('#btnSettings');
       assert.equal(await page.$eval('#dlgSettings', d => d.open), true);
-      for (const sec of ['features', 'notifications', 'courses']) {
+      for (const sec of ['features', 'notifications', 'appearance', 'courses']) {
         await page.click(`#settingsNav [data-sec=${sec}]`);
         assert.equal(await page.isVisible(`.settings-sec[data-sec=${sec}]`), true);
       }
@@ -399,6 +399,28 @@ async function run(browserName) {
       await page.waitForTimeout(400);
       assert.equal(await page.isVisible('#annBadge'), false);
       await page.click('#tabCal');
+    });
+
+    await step('appearance: pick a theme, it is saved on the server and kept after a reload', async () => {
+      const theme = () => page.evaluate(() => document.documentElement.dataset.theme || '');
+      assert.equal(await theme(), '');
+      await page.click('#btnSettings'); await page.click('#settingsNav [data-sec=appearance]');
+      assert.equal(await page.locator('#themeList .theme-choice').count(), 5);
+      assert.equal(await page.getAttribute('#themeList [data-theme-choice=""]', 'aria-pressed'), 'true');
+      await page.click('#themeList [data-theme-choice=sage]');
+      assert.equal(await theme(), 'sage');
+      await page.waitForFunction(() => document.querySelector('#themeList [data-theme-choice=sage]')?.getAttribute('aria-pressed') === 'true');
+      assert.equal((await (await fetch(srv.base + '/api/data')).json()).state.theme, 'sage');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(242, 244, 234)');
+      await page.evaluate(() => localStorage.removeItem('theme')); // a new browser: the server's setting still wins
+      await page.reload(); await page.waitForSelector('#calGrid .week-row');
+      assert.equal(await theme(), 'sage');
+      await page.click('#btnSettings'); await page.click('#settingsNav [data-sec=appearance]');
+      await page.click('#themeList [data-theme-choice=""]');
+      assert.equal(await theme(), '');
+      await page.waitForFunction(() => document.querySelector('#themeList [data-theme-choice=""]')?.getAttribute('aria-pressed') === 'true');
+      assert.equal((await (await fetch(srv.base + '/api/data')).json()).state.theme, '');
+      await page.keyboard.press('Escape');
     });
 
     await step('notifications dialog: toggle + test', async () => {

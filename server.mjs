@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { buildItems, refreshDue, nextSlot, shortName, currentTerm, viewModel, digestItems, digestMessage, digestLink, boilerexamsKey, FEATURES, isVisible, htmlToText, featureOn, cleanGradeConfig, courseTerm, onCalendar, dayKey, eventFields } from './logic.mjs';
+import { buildItems, refreshDue, nextSlot, shortName, currentTerm, viewModel, digestItems, digestMessage, digestLink, boilerexamsKey, FEATURES, THEMES, isVisible, htmlToText, featureOn, cleanGradeConfig, courseTerm, onCalendar, dayKey, eventFields } from './logic.mjs';
 import { createGcal } from './gcal-routes.mjs';
 import { createSmart } from './smart-ann.mjs';
 import { createSyllabus } from './syllabus.mjs';
@@ -92,8 +92,8 @@ let cache = FIXTURE ? loadFixture() : readJson('cache.json', null);
 let tasks = readJson('tasks.json', []);
 if (!Array.isArray(tasks)) tasks = [];
 // notes: your own notes on Brightspace items, by item id. Never pruned, so a note survives an item briefly vanishing.
-// features: optional features switched on in ⚙ Settings (all off by default).
-const STATE_DEFAULTS = { done: {}, seenAnnouncements: [], hiddenCourses: {}, calendarHidden: {}, notes: {}, examEdits: {}, features: {}, grades: {}, notifications: true, lastDigest: null };
+// features: optional features switched on in ⚙ Settings (all off by default). theme: ⚙ Settings → Appearance ('' = black).
+const STATE_DEFAULTS = { done: {}, seenAnnouncements: [], hiddenCourses: {}, calendarHidden: {}, notes: {}, examEdits: {}, features: {}, grades: {}, notifications: true, theme: '', lastDigest: null };
 let state = { ...STATE_DEFAULTS, ...readJson('state.json', {}) };
 delete state.notified; // from the earlier per-item notification design
 const meta = { lastAttemptAt: null, lastError: null, paused: false, retryIndex: 0, nextRetryAt: null, refreshing: null, notifyBlocked: null };
@@ -434,6 +434,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (Array.isArray(b.seenAnnouncements)) state.seenAnnouncements = [...new Set([...state.seenAnnouncements, ...b.seenAnnouncements])];
       if (typeof b.notifications === 'boolean') state.notifications = b.notifications;
+      if (typeof b.theme === 'string' && THEMES.some(t => t.id === b.theme)) state.theme = b.theme; // unknown themes ignored
       // Grades: how a class is graded, rows moved between categories, rows left out / counted anyway (checked first, then saved)
       if (b.grades && typeof b.grades === 'object') {
         const next = {};
